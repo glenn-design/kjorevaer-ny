@@ -1,5 +1,5 @@
 // Skjermen i «Rolig med fjell». Viser det app.js har regnet ut, og avgjør ikke selv om noe skal varsles.
-import {raad} from './alarm.js?v=ny3';import {sol} from './bilder.js?v=ny3';
+import {raad} from './alarm.js?v=ny4';import {sol} from './bilder.js?v=ny4';
 export {sol};
 /** l: linje og ikon, f: flate i fjellet, n: navn i forklaringen */
 export const FARGER={glatt:{l:'#0a6cff',n:'Kan være glatt'},sno:{l:'#6a4fd0',n:'Snø eller sludd'},vind:{l:'#a86500',n:'Sterk vind'},take:{l:'#7d7d85',n:'Tåke'},regn:{l:'#007a8f',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};
@@ -72,6 +72,13 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
     sett('utall',tall?`${tall}<small> ${enhet}</small>`:'');$('utall').hidden=!tall;tekst('utid',tid);tekst('utit',tit);tekst('usub',sub);
     sett('urader',rader.slice(0,2).map(([q,n,k])=>`<li>${ikon(q,30)}<b>${esc(n)}</b><span>${esc(k)}</span></li>`).join(''))}
 
+  // --- velg rute
+  const VF=F=>F.map(([g,k])=>`<span><i style="background:${FARGER[GRUPPE(g)].l}"></i>${FARGER[GRUPPE(g)].n} ${n0(k)} km</span>`).join('');
+  SK.valg=V=>{const min=r=>r.L.at(-1)[3],rask=Math.min(...V.R.map(min)),gl=r=>(r.fore.glatt||0)+(r.fore.sno||0),alle=V.R.length>1&&V.R.every(r=>r.fore&&!r.hull),minst=alle?V.R.reduce((a,b)=>gl(b)<gl(a)?b:a):null,mye=alle&&gl(minst)<.7*Math.max(...V.R.map(gl))&&Math.max(...V.R.map(gl))>15;$('vund').textContent=V.laster?'Ser etter flere ruter …':V.veiFeil?'Fikk ikke sjekket om veiene er åpne.':V.R.length>1?`${V.R.length} ruter til ${V.B.navn||'reisemålet'}`:'';
+    sett('rutevalgliste',V.R.map((r,i)=>{const merke=[r.plan&&'Planlagt',min(r)===rask&&V.R.length>1&&'Raskest',mye&&r===minst&&'Minst glatt'].filter(Boolean).join('. '),F=r.fore&&Object.entries(r.fore).filter(([,k])=>k>=5).sort((a,b)=>b[1]-a[1]);
+      const fore=F?(F.length?VF(F.slice(0,3)):r.hull?'':`<span><i style="background:${FARGER.fint.l}"></i>Ingen utsatt vei</span>`)+(r.hull?'<span>Været mangler for deler av ruten</span>':''):r.fFeil?'<span>Fikk ikke hentet været</span>':'<span class="dim">Henter været …</span>';
+      return`<button data-r="${i}" aria-pressed="${i===V.v}"><b>${esc(r.vis||r.navn)}</b><span class="tid">${varighet(min(r))}</span><small>${esc([merke,r.vei].filter(Boolean).join('. '))}</small><small class="h">${n0(r.L.at(-1)[2])} km</small><span class="f">${r.stengt&&r.stengt.length?`<span class="st">Stengt: ${esc(r.stengt[0].sted||'vei på ruten')}</span>`:''}${fore}${r.topp>600?`<span class="dim">Opp til ${n0(r.topp)} moh.</span>`:''}${r.ferger&&r.ferger.length?`<span class="dim">${r.ferger.length===1?'1 ferge':r.ferger.length+' ferger'}</span>`:''}</span></button>`}).join(''))};
+
   // --- statussiden: først om varslene virker, så det som kan gjøres
   SK.drift=(d,gaar)=>{tekst('drifttit',d.niv===3?'Varslene virker ikke':d.niv===2?'Noe viktig mangler':gaar?'Varslene virker':!T||!T.tur?'Velg reisemål først':d.niv?'Nesten klar':'Klar til tur');const ok_=!d.niv||d.niv===1&&gaar;$('driftik').className='rund '+(ok_?'gronn':['','gul','oransje','rod'][d.niv]);sett('driftik',!ok_?'!':svg('hake',28,3));
     const r=(q,ok)=>`<li>${ok?'':`<i class="rund ${['','gul','oransje','rod'][q.niv]}">!</i>`}<span class="tx"><b>${esc(q.navn)}</b><small>${esc(q.tekst)}${q.gjor?' '+esc(q.gjor):''}</small></span>${ok?`<span class="ok">${svg('hake',22,3)}</span>`:''}</li>`,bad=d.R.filter(q=>q.niv),ok=d.R.filter(q=>!q.niv);
@@ -81,8 +88,8 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
   const mq=matchMedia('(prefers-color-scheme:dark)');function lysmorke(){let m=mq.matches;const p=T&&(T.der&&T.der.lat!=null?[T.der.lat,T.der.lon]:T.tur&&T.tur.L[0]);if(T&&T.bil&&p)m=sol(A.na(),p[0],p[1]).hoyde<-2;if(R.classList.contains('mork')===m&&R.style.colorScheme)return;R.classList.toggle('mork',m);R.style.colorScheme=m?'dark':'light';A.tegnPaaNytt()}
 
   SK.tegn=t=>{T=t;const kjor=t.vakt!=null||!!t.sim;if(kjor||!t.tur)SK.kartvis=false;
-    const st=!t.tur?'tom':kjor?'kjor':SK.kartvis?'kartvis':'foer';if(B.dataset.st!==st){B.dataset.st=st;$('rull').scrollTop=0;maalSnart()}
-    $('foer').hidden=!(st==='foer'||st==='kartvis');$('underveis').hidden=st!=='kjor';$('tom').hidden=st!=='tom';$('tilbake').hidden=st!=='kartvis';
+    const st=t.valg?'velg':!t.tur?'tom':kjor?'kjor':SK.kartvis?'kartvis':'foer';if(B.dataset.st!==st){B.dataset.st=st;$('rull').scrollTop=0;maalSnart()}
+    $('valg').hidden=st!=='velg';$('foer').hidden=!(st==='foer'||st==='kartvis');$('underveis').hidden=st!=='kjor';$('tom').hidden=st!=='tom';$('tilbake').hidden=st!=='kartvis';
     if(st!=='kjor')$('umerk').hidden=true;if(t.tur&&(st==='foer'||st==='kartvis'))foerAvreise(t);if(st==='kjor'&&t.tur)underveis(t);lysmorke()};
 
   // --- kartet fyller plassen ved siden av eller over arket

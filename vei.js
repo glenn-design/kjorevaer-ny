@@ -1,5 +1,5 @@
 // Stengte veier langs ruten, fra Statens vegvesens trafikkmeldinger. Ren utregning, ingen posisjon sendes.
-import {hav} from './logikk.js?v=ny3';
+import {hav} from './logikk.js?v=ny4';
 export const KILDE='https://traffic-info.atlas.vegvesen.no/traffic-information/messages?lang=no&include=geometry';
 export const HODE={'X-System-ID':'kjorevaer',Accept:'application/vnd.svv.v1+geo+json'};
 const tett=(L,steg)=>{const ut=[];for(let i=0;i<L.length;i++){if(i){const a=L[i-1],b=L[i],n=Math.min(400,Math.floor(hav(a,b)/steg));for(let j=1;j<=n;j++){const f=j/(n+1);ut.push(a.map((v,k)=>v+f*(b[k]-v)))}}ut.push(L[i])}return ut};
@@ -8,9 +8,9 @@ const rute=(p)=>Math.floor(p[0]*100)+','+Math.floor(p[1]*50);
 export function nett(L){const N=new Map();for(const p of tett(L,.04)){const k=rute(p);N.has(k)?N.get(k).push(p):N.set(k,[p])}return N}
 const naer=(N,p)=>{let b=null,d=.045;const y=Math.floor(p[0]*100),x=Math.floor(p[1]*50);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of N.get((y+i)+','+(x+j))||[]){const e=hav(p,q);if(e<d){d=e;b=q}}return b};
 /** Hvor på ruten ligger meldingen? null når den gjelder en annen vei. */
-export function paaRuten(N,g){if(!g)return null;const S=g.type==='Point'?[[g.coordinates]]:g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];let alle=0,treff=[],lengde=0;
-  for(const s of S){const P=s.map(c=>[c[1],c[0]]);for(let i=1;i<P.length;i++)lengde+=hav(P[i-1],P[i]);for(const p of tett(P,.05)){alle++;const q=naer(N,p);if(q)treff.push(q[2])}}
-  if(!treff.length)return null;const punkt=lengde<.15,andel=treff.length/alle;if(!punkt&&andel<.6&&treff.length*.05<.4)return null;
+export function paaRuten(N,g){if(!g)return null;const S=g.type==='Point'?[[g.coordinates]]:g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];let alle=0,treff=[],lengde=0,felles=0;
+  for(const s of S){const P=s.map(c=>[c[1],c[0]]);for(let i=1;i<P.length;i++)lengde+=hav(P[i-1],P[i]);let fra=null,sist=null,hull=0;const slutt=()=>{if(fra!=null)felles+=Math.abs(sist-fra);fra=null};for(const p of tett(P,.05)){alle++;const q=naer(N,p);if(q){treff.push(q[2]);if(fra==null||Math.abs(q[2]-sist)>.4){slutt();fra=q[2]}sist=q[2];hull=0}else if(++hull>3)slutt()}slutt()}
+  if(!treff.length)return null;const punkt=lengde<.15,andel=treff.length/alle;if(!punkt&&andel<.6&&felles<.3)return null;
   treff.sort((a,b)=>a-b);return{fra:treff[0],til:treff.at(-1),punkt}}
 const HEND=/accident|collision|incident|broken|obstruct|object|fallen|animalsOnTheRoad|avalanche|landslide|rockfall|mudslide|flood|slippery|snow|ice|wind|visibility|convoy|rescue|police|fire|spill|congest|queue|emergency/i,ARB=/work|event|timetable|permanent|overnight/i;
 /** Hva slags hendelse er dette? */
