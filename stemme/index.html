@@ -1,0 +1,13 @@
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stemmeprøve</title>
+<style>:root{color-scheme:dark}body{margin:0 auto;max-width:30rem;padding:20px 16px 40px;background:#111;color:#eee;font:17px/1.45 -apple-system,system-ui,sans-serif}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}p{margin:6px 0;color:#bbb}button{display:block;width:100%;min-height:52px;margin:8px 0;padding:10px 14px;border:1px solid #444;border-radius:12px;background:#222;color:#fff;font:inherit;text-align:left}button:disabled{opacity:.4}#start{background:#1d5fd1;border-color:#1d5fd1;text-align:center;font-weight:600}label{display:flex;gap:10px;align-items:center;min-height:44px}input{width:22px;height:22px}#status{color:#fff;font-weight:600}#logg div{border-top:1px solid #333;padding:8px 0;font-size:15px;overflow-wrap:anywhere}.feil{color:#ff9d8a}</style>
+<h1>Stemmeprøve</h1><p>Hør samme varsel på tre måter. Dette er en prøve, varslene er oppdiktet. Ikke bruk den mens du kjører.</p>
+<label><input type="checkbox" id="mik"> Slå på mikrofonen, så jeg kan snakke med Grok</label>
+<button id="start">Start samtalen</button><p id="status" role="status">Ikke startet</p><p id="pris"></p>
+<h2>Velg varsel</h2><button id="bytt"></button>
+<h2>Hør det</h2>
+<button id="dagens">1. Slik appen gjør det i dag</button>
+<button id="fast" disabled>2. Samtalen leser teksten ordrett</button>
+<button id="fritt" disabled>3. Grok sier det med egne ord</button>
+<button id="selv" disabled>Grok sier fra uoppfordret om ti sekunder</button>
+<h2>Hva som skjedde</h2><div id="logg"></div>
+<script type="module" src="stemme.js?v=1"></script></html>
