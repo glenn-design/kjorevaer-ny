@@ -1,5 +1,5 @@
 // Skjermen i «Rolig med fjell». Viser det app.js har regnet ut, og avgjør ikke selv om noe skal varsles.
-import {raad} from './alarm.js?v=ny2';import {sol} from './bilder.js?v=ny2';
+import {raad} from './alarm.js?v=ny3';import {sol} from './bilder.js?v=ny3';
 export {sol};
 /** l: linje og ikon, f: flate i fjellet, n: navn i forklaringen */
 export const FARGER={glatt:{l:'#0a6cff',n:'Kan være glatt'},sno:{l:'#6a4fd0',n:'Snø eller sludd'},vind:{l:'#a86500',n:'Sterk vind'},take:{l:'#7d7d85',n:'Tåke'},regn:{l:'#007a8f',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};
@@ -55,7 +55,7 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
   function underveis(t){const{tur,der,N,akt}=t,M=tur.L.at(-1)[2];let tall='',enhet='',tid='',tit='',sub='',fare='';const rader=[];
     if(t.mistet&&!t.sim)[tit,sub]=['Posisjonen er borte','Varslene virker ikke. Følg ekstra godt med.'];
     else if(!der)[tit,sub]=['Finner posisjonen …','Varslene starter når posisjonen er funnet.'];
-    else if(!der.pa)[tit,sub]=['Dere er ikke på ruten','Varslene gjelder bare ruten.'];
+    else if(!der.pa){const a=t.auto||{},m=(tur.til&&tur.til.navn)||'reisemålet';[tit,sub]=a.naer?['Dere er snart fremme',`Nær ${m}.`]:a.gaar?['Lager ny rute …',`Fra der dere er nå til ${m}.`]:a.feil?['Dere er ikke på ruten','Følg ekstra godt med.']:a.ny?['Kjør ut til veien','Varslene starter når dere er på ruten.']:['Finner ut hvor dere er …',`Lager rute til ${m}.`]}
     else{const d=q=>q.fra!=null?q.fra-der.km:q.km-der.km,F=N.filter(q=>!/^Pause/.test(q.fet||'')&&!(q.note&&!q.ul&&!q.vei&&!q.far&&!q.ferge)),inne=F.filter(q=>d(q)<.1&&(q.til??q.km)>der.km&&q.til!=null&&!q.vei),neste=F.filter(q=>d(q)>=.1).sort((a,b)=>d(a)-d(b));
       // en utsatt strekning som alt er varslet går foran andre meldinger
       const varslet=neste.find(q=>akt.some(a=>a.type===(q.ul?'ulykke':q.type)&&Math.abs(a.fra-q.fra)<.4)),stengt=F.find(q=>erStengt(q)&&(q.til??q.km)>der.km-.1),v=varslet||stengt||neste[0],inneMest=stengt?null:inne.find(q=>q.ul)||inne[0];
