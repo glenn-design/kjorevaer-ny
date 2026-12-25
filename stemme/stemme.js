@@ -8,13 +8,17 @@ const VARSLER=[
 const INSTRUKS=`You are Grok, a calm and friendly passenger on a winter road trip in Norway. Always speak English. Keep every answer to one or two short sentences.
 When a message starts with [ALERT], the car's warning system has found something. Tell the people in the car at once, naturally, as a passenger would. Keep every number, place and instruction exactly as given. Add no facts. Never say that a road is safe or open. Do not mention the warning system.`;
 let nr=0,lyd=null,S=null,sum=0;
-const oppsett=()=>{try{return JSON.parse(localStorage.grok)}catch{return null}};
+// Koden kommer fra en privat QR-kode (etter #, sendes aldri til nettsiden), ellers fra appen i samme nettleser.
+const gyldig=g=>g&&/^https:\/\/[a-z0-9.-]+\.railway\.app$/.test(g.u)&&typeof g.k==='string'&&g.k?g:null;
+try{const m=location.hash.match(/^#g=([\w-]+)$/);if(m){const g=gyldig(JSON.parse(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));if(g)localStorage.stemmegrok=JSON.stringify({u:g.u,k:g.k});history.replaceState(null,'',location.pathname)}}catch{}
+const oppsett=()=>{for(const n of['stemmegrok','grok'])try{const g=JSON.parse(localStorage[n]);if(g&&g.u&&g.k)return g}catch{}return null};
+const MANGLER='Denne nettleseren mangler koden din. Skann den private QR-koden for stemmeprøven.';
 const status=t=>{$('status').textContent=t};
 const logg=(t,feil)=>{const d=document.createElement('div');d.textContent=t;if(feil)d.className='feil';$('logg').prepend(d)};
-const post=async(sti,kropp)=>{const g=oppsett();if(!g)throw Error('Åpne Kjørevær fra den private lenken på denne enheten først.');
+const post=async(sti,kropp)=>{const g=oppsett();if(!g)throw Error(MANGLER);
   const r=await fetch(g.u+sti,{method:'POST',headers:{'Content-Type':'application/json','X-Kode':g.k},body:JSON.stringify(kropp),signal:AbortSignal.timeout(15000)});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw Error('Tjenesten svarte nei: '+(j.feil||r.status))}return r};
-const vaken=async()=>{lyd=lyd||new(window.AudioContext||window.webkitAudioContext)();if(lyd.state!=='running')await lyd.resume();return lyd};
+const vaken=async()=>{lyd=lyd||new(window.AudioContext||window.webkitAudioContext)();if(lyd.state!=='running')await Promise.race([lyd.resume().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(lyd.state!=='running')logg('Lyden er sperret på denne enheten. Trykk på knappen én gang til.',true);return lyd};
 const velg=()=>{$('bytt').textContent=VARSLER[nr].navn+' (trykk for å bytte)'};
 const knapper=paa=>{for(const i of['fast','fritt','selv'])$(i).disabled=!paa;$('start').textContent=paa?'Avslutt samtalen':'Start samtalen';$('mik').disabled=paa};
 const prisvis=()=>{const s=sum+(S?(Date.now()-S.fra)/1000:0);$('pris').textContent=`Samtale i ${Math.round(s)} sekunder. Anslått høyst ${(s*DOLLAR).toFixed(2)} dollar, pluss småbeløp per beskjed.`};
@@ -60,4 +64,4 @@ $('start').onclick=start;$('bytt').onclick=()=>{nr=(nr+1)%VARSLER.length;velg()}
 $('fast').onclick=()=>varsle(false,'2. Ordrett');$('fritt').onclick=()=>varsle(true,'3. Egne ord');
 $('selv').onclick=()=>{const s=S;if(!s)return;$('selv').disabled=true;status('Varselet kommer om ti sekunder');s.selv=setTimeout(()=>{if(S!==s)return;$('selv').disabled=false;status('Klar. Trykk på et varsel.');varsle(true,'Uoppfordret')},10000)};
 $('dagens').onclick=async()=>{const v=VARSLER[nr],t=Date.now();$('dagens').disabled=true;try{const a=await vaken(),b=await a.decodeAudioData(await(await post('/tale',{tekst:v.t})).arrayBuffer());stille();const k=a.createBufferSource();k.buffer=b;k.connect(a.destination);k.start();logg(`1. I dag: lyd etter ${((Date.now()-t)/1000).toFixed(1)} s · «${v.t}»`)}catch(e){logg('1. I dag: '+e.message,true)}$('dagens').disabled=false};
-addEventListener('pagehide',()=>slutt('Avsluttet'));velg();knapper(false);if(!oppsett())status('Åpne Kjørevær fra den private lenken på denne enheten først.');
+addEventListener('pagehide',()=>slutt('Avsluttet'));velg();knapper(false);status(oppsett()?'Klar til å starte':MANGLER);
