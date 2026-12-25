@@ -1,5 +1,5 @@
 // Hvilke ruter er det å velge mellom? Rene utregninger, uten skjerm og nett.
-import {hav,naermest,vedKm} from './logikk.js?v=ny5';
+import {hav,naermest,vedKm} from './logikk.js?v=ny6';
 // kjente overganger og dalfører, med et punkt på selve veien. fjell: «over», ellers «gjennom»
 export const STEDER=[['Hardangervidda',60.3902,7.5968,1],['Hemsedalsfjellet',60.9004,8.2476,1],['Filefjell',61.1675,8.0413,1],['Haukelifjell',59.7988,7.2508,1],['Strynefjellet',61.9098,7.0541,1],['Dovrefjell',62.2987,9.5991,1],['Vikafjellet',60.8983,6.4896,1],['Saltfjellet',66.6434,15.3938,1],['Østerdalen',61.0388,11.3728,0],['Setesdal',59.2131,7.5324,0],['Numedal',60.0171,9.2443,0],['Hallingdal',60.3973,9.5022,0],['Valdres',60.6301,9.8984,0],['Gudbrandsdalen',61.5568,9.9363,0],['Telemark',59.5764,9.1899,0],['Aurlandsdalen',60.7058,7.6716,0],['Trollheimen',62.5838,9.222,0],['Romsdalen',62.2361,8.2974,0],['Trysil',61.0895,11.9985,0],['Sørlandskysten',58.9137,9.3024,0],['Lista',58.1545,7.1383,0]]
   .map(([navn,lat,lon,fjell])=>({navn,lat,lon,fjell:!!fjell}));
