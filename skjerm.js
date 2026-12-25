@@ -1,5 +1,5 @@
 // Skjermen i «Rolig med fjell». Viser det app.js har regnet ut, og avgjør ikke selv om noe skal varsles.
-import {raad} from './alarm.js?v=ny1';import {sol} from './bilder.js?v=ny1';
+import {raad} from './alarm.js?v=ny2';import {sol} from './bilder.js?v=ny2';
 export {sol};
 /** l: linje og ikon, f: flate i fjellet, n: navn i forklaringen */
 export const FARGER={glatt:{l:'#0a6cff',n:'Kan være glatt'},sno:{l:'#6a4fd0',n:'Snø eller sludd'},vind:{l:'#a86500',n:'Sterk vind'},take:{l:'#7d7d85',n:'Tåke'},regn:{l:'#007a8f',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};
@@ -22,7 +22,7 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
   SK.aapne=id=>{if(side)$(side).hidden=true;else fraKnapp=document.activeElement;side=id;$(id).hidden=false;$(id).scrollTop=0;B.classList.add('harside');$('lampe').setAttribute('aria-expanded',id==='drift');const h=$(id).querySelector('h1');if(h)h.focus({preventScroll:true})};
   SK.lukk=()=>{if(!side)return;$(side).hidden=true;side=null;B.classList.remove('harside');$('lampe').setAttribute('aria-expanded',false);if(fraKnapp&&fraKnapp.isConnected)fraKnapp.focus({preventScroll:true})};
   SK.visKart=()=>{if(T&&T.vakt==null&&!T.sim&&!T.bil){SK.kartvis=true;SK.tegn(T);maal()}};
-  const navnPaa=q=>q.ul?q.sted||'Ulykkesutsatt strekning':q.note?q.fet:NAVN[q.type];
+  const erStengt=q=>!!(q&&q.vei&&q.vei.niv==='stengt');const navnPaa=q=>erStengt(q)?'Stengt vei':q.ul?q.sted||'Ulykkesutsatt strekning':q.note?q.fet:NAVN[q.type];
   const under=q=>q.ul?`Ulykkesutsatt. ${q.n} ulykker${q.glatt?`, ${q.glatt} på glatt vei`:''}`:q.note?q.tekst:[A.stedFor(q),A.maal(q)].filter(Boolean).join('. ');
   const ulSub=v=>`${v.sted?v.sted+'. ':''}${v.n} ulykker${v.glatt?`, ${v.glatt} på glatt vei`:''}.`;
   SK.rad=(q,i,full)=>{const her=q.avst<.1&&T&&T.der&&T.der.pa;return`<li><button data-i="${i}">${ikon(q)}<span class="tx"><b>${esc(navnPaa(q))}</b><small>${esc(under(q))}</small></span><span class="km">${her?'Her':q.avst<.1?'Start':kmt(q.avst)+' km'}<small>${kl(q.tid)}</small></span></button></li>`};
@@ -58,14 +58,17 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
     else if(!der.pa)[tit,sub]=['Dere er ikke på ruten','Varslene gjelder bare ruten.'];
     else{const d=q=>q.fra!=null?q.fra-der.km:q.km-der.km,F=N.filter(q=>!/^Pause/.test(q.fet||'')&&!(q.note&&!q.ul&&!q.vei&&!q.far&&!q.ferge)),inne=F.filter(q=>d(q)<.1&&(q.til??q.km)>der.km&&q.til!=null&&!q.vei),neste=F.filter(q=>d(q)>=.1).sort((a,b)=>d(a)-d(b));
       // en utsatt strekning som alt er varslet går foran andre meldinger
-      const varslet=neste.find(q=>akt.some(a=>a.type===(q.ul?'ulykke':q.type)&&Math.abs(a.fra-q.fra)<.4)),v=varslet||neste[0],inneMest=inne.find(q=>q.ul)||inne[0];
-      if(inneMest&&!varslet){tall=kmt(Math.max(0,inneMest.til-der.km));enhet='km til';tit=inneMest.ul?'Ulykkesutsatt strekning her':NAVN[inneMest.type]+' her';sub=inneMest.ul?ulSub(inneMest):under(inneMest);fare=inneMest.type;
+      const varslet=neste.find(q=>akt.some(a=>a.type===(q.ul?'ulykke':q.type)&&Math.abs(a.fra-q.fra)<.4)),stengt=F.find(q=>erStengt(q)&&(q.til??q.km)>der.km-.1),v=varslet||stengt||neste[0],inneMest=stengt?null:inne.find(q=>q.ul)||inne[0];
+      if(M-der.km<.5){tit='Dere er fremme';sub='Trykk «Stopp» for å avslutte turen.'}
+      else if(inneMest&&!varslet){tall=kmt(Math.max(0,inneMest.til-der.km));enhet='km til';tit=inneMest.ul?'Ulykkesutsatt strekning her':NAVN[inneMest.type]+' her';sub=inneMest.ul?ulSub(inneMest):under(inneMest);fare=inneMest.type;
         for(const q of inne)if(q!==inneMest)rader.push([q,navnPaa(q),`${kmt(q.til-der.km)} km til`]);if(v)rader.push([v,navnPaa(v),`om ${kmt(d(v))} km`])}
-      else if(v){tall=kmt(d(v));enhet='km';const m=vedKm(tur.L,v.fra??v.km)[3]-der.min;tid=varighet(Math.max(0,m));tit=v.ul?'Ulykkesutsatt strekning':v.note?v.fet:NAVN[v.type];sub=v.ul?ulSub(v):under(v);if(varslet)fare=v.ul?'ulykke':v.type;
-        for(const q of inne)rader.push([q,navnPaa(q),`${kmt(q.til-der.km)} km til`])}
+      else if(v){tall=kmt(Math.max(0,d(v)));enhet='km';const m=vedKm(tur.L,v.fra??v.km)[3]-der.min;tid=varighet(Math.max(0,m));tit=erStengt(v)?'Stengt vei':v.ul?'Ulykkesutsatt strekning':v.note?v.fet:NAVN[v.type];sub=erStengt(v)?[v.fet,v.vei.sted].filter(Boolean).join(': ')+'. Sjekk en annen vei.':v.ul?ulSub(v):under(v);if(varslet)fare=v.ul?'ulykke':v.type;
+        if(stengt&&stengt!==v)rader.push([stengt,'Stengt vei',`om ${kmt(Math.max(0,d(stengt)))} km`]);for(const q of inne)rader.push([q,navnPaa(q),`${kmt(q.til-der.km)} km til`])}
       else{const hull=tur.P.some(p=>p.tid!=null&&!p.w);tall=kmt(M-der.km);enhet='km igjen';tit=!tur.hentet?'Været er ikke hentet':hull?'Været mangler for deler av ruten':'Ingen varsler foran dere';sub=!tur.hentet||hull?'Følg ekstra godt med. Siden prøver igjen selv.':`Fremme ca. ${kl(tur.P.at(-1).tid??A.na())}.`}
       if(akt.length){const k=KORT(akt.map(a=>a.type)).split('\n').slice(0,2).join(' ');sett('uraad',esc(k))}}
-    $('uraad').hidden=!(akt.length&&der&&der.pa)||!!(t.mistet&&!t.sim);B.classList.toggle('fare',!!akt.length);
+    $('uraad').hidden=!(akt.length&&der&&der.pa)||!!(t.mistet&&!t.sim);B.classList.toggle('fare',!!akt.length||tit==='Stengt vei');
+    // det som mangler, sies høyt her også, ikke bare i lampa
+    const D=((SK.d||{}).R||[]).find(q=>q.niv>=2&&!['Posisjon','Vegvesenet','Grok'].includes(q.navn)),mangel=t.sim?'':!tur.hentet?'Været er ikke hentet. Siden kan ikke varsle om glatt vei, snø eller tåke.':tur.P.some(p=>p.tid!=null&&!p.w)?'Været mangler for deler av ruten. Der varsler ikke siden.':D?`${D.navn}: ${D.tekst} ${D.gjor}`.trim():'';$('umerk').hidden=!mangel;tekst('umerk',mangel);
     sett('utall',tall?`${tall}<small> ${enhet}</small>`:'');$('utall').hidden=!tall;tekst('utid',tid);tekst('utit',tit);tekst('usub',sub);
     sett('urader',rader.slice(0,2).map(([q,n,k])=>`<li>${ikon(q,30)}<b>${esc(n)}</b><span>${esc(k)}</span></li>`).join(''))}
 
@@ -80,7 +83,7 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
   SK.tegn=t=>{T=t;const kjor=t.vakt!=null||!!t.sim;if(kjor||!t.tur)SK.kartvis=false;
     const st=!t.tur?'tom':kjor?'kjor':SK.kartvis?'kartvis':'foer';if(B.dataset.st!==st){B.dataset.st=st;$('rull').scrollTop=0;maalSnart()}
     $('foer').hidden=!(st==='foer'||st==='kartvis');$('underveis').hidden=st!=='kjor';$('tom').hidden=st!=='tom';$('tilbake').hidden=st!=='kartvis';
-    if(t.tur&&(st==='foer'||st==='kartvis'))foerAvreise(t);if(st==='kjor'&&t.tur)underveis(t);lysmorke()};
+    if(st!=='kjor')$('umerk').hidden=true;if(t.tur&&(st==='foer'||st==='kartvis'))foerAvreise(t);if(st==='kjor'&&t.tur)underveis(t);lysmorke()};
 
   // --- kartet fyller plassen ved siden av eller over arket
   let mT=null,mal='';const maalSnart=()=>{cancelAnimationFrame(mT);mT=requestAnimationFrame(maal)};
