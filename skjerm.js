@@ -1,8 +1,8 @@
 // Skjermen i «Rolig med fjell». Viser det app.js har regnet ut, og avgjør ikke selv om noe skal varsles.
-import {raad} from './alarm.js?v=ny7';import {sol} from './bilder.js?v=ny7';
+import {raad} from './alarm.js?v=ny8';import {sol} from './bilder.js?v=ny8';
 export {sol};
 /** l: linje og ikon, f: flate i fjellet, n: navn i forklaringen */
-export const FARGER={glatt:{l:'#0a6cff',n:'Kan være glatt'},sno:{l:'#6a4fd0',n:'Snø eller sludd'},vind:{l:'#a86500',n:'Sterk vind'},take:{l:'#7d7d85',n:'Tåke'},regn:{l:'#007a8f',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};
+export const FARGER={glatt:{l:'#d70015',n:'Kan være glatt'},sno:{l:'#a020f0',n:'Snø eller sludd'},vind:{l:'#d95300',n:'Sterk vind'},take:{l:'#74747c',n:'Tåke'},regn:{l:'#0074a8',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};
 export const GRUPPE=k=>FARGER[k]?k:'ukjent';
 const RO='#d70015',BL='#0a6cff',GR='#1f8a3b',OR='#b25000';
 const S={ulykke:'<path d="M12 5.500v8M12 18v.1"/>',glatt:'<path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800M9.500 4.200L12 6.500l2.500-2.300M9.500 19.800l2.500-2.300 2.500 2.300"/>',take:'<path d="M5 8h14M3 12h13M19.500 12h1.500M7 16h12"/>',vind:'<path d="M3 9h11.500a2.700 2.700 0 1 0-2.700-2.700M3 13h15a2.700 2.700 0 1 1-2.700 2.700M3 17h7"/>',regn:'<path d="M12 3.500s6 6.600 6 10.700a6 6 0 0 1-12 0c0-4.100 6-10.700 6-10.700z"/>',sol:'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>',vei:'<path d="M5 12h14"/>',bil:'<path d="M3.500 16v-3.700l2.200-5h12.600l2.200 5V16zM6 16v2.500M18 16v2.500M4 12h16"/>',pause:'<path d="M8.500 19V5h4.700a4.200 4.200 0 0 1 0 8.400H8.500"/>',ferge:'<path d="M4 14h16l-2.500 5h-11zM7 14V9h10v5M12 9V5"/>',info:'<path d="M12 11v6M12 7v.1"/>',hake:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',far:'<path d="M12 5.500v8M12 18v.1"/>'};
@@ -40,7 +40,7 @@ export function lagSkjerm(A){const{$,esc,kl,kmt,n0,dag,varighet,vedKm,NAVN}=A,B=
     // median over sju punkter, så tunneler og broer ikke lager hakk
     const m=tur.H?z.map((_,i)=>{const s=z.slice(Math.max(0,i-3),i+4).sort((a,b)=>a-b);return s[s.length>>1]}):z,topp=Math.max(...m),bunn=Math.min(...m),sp=Math.max(150,topp-bunn);
     const hoy=k=>{const f=Math.max(0,Math.min(m.length-1.0001,k/M*(m.length-1))),i=Math.floor(f);return m[i]+(m[i+1]-m[i])*(f-i)},X=k=>W*k/M,Y=k=>H-34-(hoy(k)-bunn)/sp*(H-56);
-    let ut='';for(const d of deler){const c=FARGER[d.g].l,ant=Math.max(2,Math.ceil((d.b-d.a)/M*90)),p=Array.from({length:ant+1},(_,i)=>{const k=d.a+(d.b-d.a)*i/ant;return[X(k),Y(k)]}),g=glatt(p);ut+=`<path d="${g}V${H}H${p[0][0].toFixed(1)}z" fill="${c}" fill-opacity=".2"/><path d="${g}" fill="none" stroke="${c}" stroke-width="3.500"${d.g==='ukjent'?' stroke-dasharray="2 6"':''}/>`}
+    let ut='';for(const d of deler){const c=FARGER[d.g].l,ant=Math.max(2,Math.ceil((d.b-d.a)/M*90)),p=Array.from({length:ant+1},(_,i)=>{const k=d.a+(d.b-d.a)*i/ant;return[X(k),Y(k)]}),g=glatt(p);ut+=`<path d="${g}V${H}H${p[0][0].toFixed(1)}z" fill="${c}" fill-opacity="${['fint','lett','ukjent'].includes(d.g)?.2:.42}"/><path d="${g}" fill="none" stroke="${c}" stroke-width="3.500"${d.g==='ukjent'?' stroke-dasharray="2 6"':''}/>`}
     for(const q of N.filter(q=>q.ul)){const k=(q.fra+q.til)/2;ut+=`<circle cx="${X(k).toFixed(1)}" cy="${Y(k).toFixed(1)}" r="6.500" fill="${RO}" stroke="var(--kort)" stroke-width="2.500"/>`}
     $('fjell').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Høyden på veien, fra ${n0(bunn)} til ${n0(topp)} meter over havet. Fargen viser været, røde prikker viser ulykkesutsatte strekninger.">${ut}</svg>`;tekst('ftopp',`Høyeste punkt ${n0(topp)} moh.`)}
 
