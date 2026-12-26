@@ -1,5 +1,5 @@
 // Skjermen i «Rolig med fjell». Viser det app.js har regnet ut, og avgjør ikke selv om noe skal varsles.
-import {raad} from './alarm.js?v=ny8';import {sol} from './bilder.js?v=ny8';
+import {raad} from './alarm.js?v=ny9';import {sol} from './bilder.js?v=ny9';
 export {sol};
 /** l: linje og ikon, f: flate i fjellet, n: navn i forklaringen */
 export const FARGER={glatt:{l:'#d70015',n:'Kan være glatt'},sno:{l:'#a020f0',n:'Snø eller sludd'},vind:{l:'#d95300',n:'Sterk vind'},take:{l:'#74747c',n:'Tåke'},regn:{l:'#0074a8',n:'Kraftig regn'},lett:{l:'#4a9fc4',n:'Litt nedbør'},fint:{l:'#2a9a49',n:'Fint'},ukjent:{l:'#8e8e93',n:'Vær mangler'}};

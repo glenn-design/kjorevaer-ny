@@ -1,5 +1,5 @@
 // Stemmeprøve: samme varsel som ferdig lyd, som ordrett tekst i samtalen, og med Groks egne ord. Rører ikke appen.
-import {b64,fraB64} from '../grok.js?v=ny8';
+import {b64,fraB64} from '../grok.js?v=ny9';
 const $=i=>document.getElementById(i),MAKS_S=180,MAKS_GANGER=5,DOLLAR=.08/60;
 const VARSLER=[
  {navn:'Snø om 19 km',t:'In 19 kilometres, near Haukeli: snow or sleet for 12 kilometres. Minus 3 degrees. Slow down and keep a safe distance.',ma:[/\b19\b|nineteen/i,/snow|sleet/i,/slow/i]},
@@ -33,7 +33,7 @@ async function start(){if(S)return slutt('Avsluttet');
   try{await vaken();
     if($('mik').checked){try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
       const str=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).catch(()=>{throw Error('Siden får ikke bruke mikrofonen.')});if(S!==s)return str.getTracks().forEach(x=>x.stop());s.str=str;
-      if(!lyd.mikKlar){await lyd.audioWorklet.addModule('../mik.js?v=ny8');lyd.mikKlar=true}}
+      if(!lyd.mikKlar){await lyd.audioWorklet.addModule('../mik.js?v=ny9');lyd.mikKlar=true}}
     const{token}=await(await post('/sesjon',{})).json();if(S!==s)return;localStorage.stemmeprove=brukt+1;s.fra=Date.now();
     const ws=s.ws=new WebSocket('wss://api.grok.com/v1/realtime?model=grok-voice-latest',['xai-client-secret.'+token]);s.send=o=>{if(ws.readyState===1)ws.send(JSON.stringify(o))};
     s.frist=setTimeout(()=>{if(S===s&&!s.klar)slutt('Fikk ikke kontakt med Grok')},12000);
